@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ActionIcon, Button, Divider, Group, Modal, Radio, Stack, Text, ThemeIcon } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconSortAscending, IconSortDescending, IconHash } from '@tabler/icons-react'
 
@@ -21,34 +21,28 @@ const resolveOrder = (streams: Stream[], order: string[]) => {
   return [...orderedById, ...remaining]
 }
 
+// The draft starts from the saved order when the component mounts, so the parent gives it a new `key` on each open.
 const SortModal = ({ opened, streams, initialOrder, initialSortMode, onClose, onApply }: SortModalProps) => {
-  const [draftOrder, setDraftOrder] = useState<string[]>([])
+  const [draftOrder, setDraftOrder] = useState<string[]>(initialOrder)
   const [draftSortMode, setDraftSortMode] = useState<SortMode>(initialSortMode)
-
-  useEffect(() => {
-    if (!opened) return
-
-    const initial = resolveOrder(streams, initialOrder).map((stream) => stream.id)
-    setDraftOrder(initial)
-    setDraftSortMode(initialSortMode)
-  }, [initialOrder, initialSortMode, opened, streams])
 
   const orderedStreams = useMemo(() => resolveOrder(streams, draftOrder), [draftOrder, streams])
 
   const move = (index: number, direction: -1 | 1) => {
     const targetIndex = index + direction
-    if (targetIndex < 0 || targetIndex >= draftOrder.length) return
+    if (targetIndex < 0 || targetIndex >= orderedStreams.length) return
 
-    setDraftOrder((current) => {
-      const next = [...current]
-      const [item] = next.splice(index, 1)
-      next.splice(targetIndex, 0, item)
-      return next
-    })
+    const next = orderedStreams.map((stream) => stream.id)
+    const [item] = next.splice(index, 1)
+    next.splice(targetIndex, 0, item)
+    setDraftOrder(next)
   }
 
   const handleApply = () => {
-    onApply(draftOrder, draftSortMode)
+    onApply(
+      orderedStreams.map((stream) => stream.id),
+      draftSortMode
+    )
   }
 
   return (
