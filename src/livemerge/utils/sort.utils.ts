@@ -35,8 +35,8 @@ const isKnownNotLive = (stream: Stream): boolean => {
 // Nothing is saved: the saved order is untouched, so a channel returns to its own position as soon as
 // polling finds it live again.
 export const moveOfflineToEnd = (streams: Stream[]): Stream[] => [
-  ...streams.filter((stream) => !isKnownNotLive(stream)),
-  ...streams.filter((stream) => isKnownNotLive(stream))
+  ...streams.filter((stream) => isKnownNotLive(stream)),
+  ...streams.filter((stream) => !isKnownNotLive(stream))
 ]
 
 export const getSortedStreams = (streams: Stream[], sortMode: SortMode, customSortOrder: string[]): Stream[] => {
