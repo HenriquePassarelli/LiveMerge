@@ -37,6 +37,7 @@ function App() {
 
   const [modalSession, setModalSession] = useState(0)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [sortModalSession, setSortModalSession] = useState(0)
   const [isSortModalOpen, setIsSortModalOpen] = useState(false)
   const [chat, setChat] = useState<{ url: string; title: string } | null>(null)
   const [focusedStreamId, setFocusedStreamId] = useState<string | null>(null)
@@ -178,6 +179,7 @@ function App() {
   }
 
   const handleOpenSortModal = () => {
+    setSortModalSession((current) => current + 1)
     setIsSortModalOpen(true)
   }
 
@@ -266,6 +268,7 @@ function App() {
         />
 
         <SortModal
+          key={sortModalSession}
           opened={isSortModalOpen}
           initialSortMode={sortMode}
           initialOrder={customSortOrder}
